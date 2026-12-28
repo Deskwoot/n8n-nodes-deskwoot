@@ -2,7 +2,7 @@
 
 Deskwoot nodes for n8n. Start a workflow when something happens in Deskwoot, and reply, assign, label and update contacts in Deskwoot from your workflows.
 
-[Deskwoot](https://deskwoot.com) is a customer support platform with one shared inbox for email, live chat, WhatsApp, Telegram, LINE, SMS and X direct messages. [n8n](https://n8n.io/) is a workflow automation platform.
+[Deskwoot](https://deskwoot.com) is a customer support platform with one shared inbox for 13 channels: live chat, email, WhatsApp, Telegram, LINE, SMS, X, Microsoft Teams, Discord, Facebook Messenger, Instagram, phone through 3CX, and a REST API for your own channels (Enterprise plan). [n8n](https://n8n.io/) is a workflow automation platform.
 
 * [What you need](#what-you-need)
 * [Installation](#installation)
@@ -18,7 +18,7 @@ Deskwoot nodes for n8n. Start a workflow when something happens in Deskwoot, and
 ## What you need
 
 * **n8n that you run yourself.** n8n Cloud only offers community nodes that n8n has verified, and this node is not verified yet.
-* **A Deskwoot workspace on the Enterprise plan.** Both nodes sign in with the Deskwoot REST API, which is part of the Enterprise plan. A trial does not include API access. On another plan, send Deskwoot events to n8n with webhooks instead: see [Without the Enterprise plan](#without-the-enterprise-plan-webhooks).
+* **A Deskwoot workspace on the Enterprise plan.** Both nodes sign in with the Deskwoot REST API. The REST API is part of the Enterprise plan, and the free trial includes it. On another plan, send Deskwoot events to n8n with webhooks instead: see [Without the Enterprise plan](#without-the-enterprise-plan-webhooks).
 * **For the Deskwoot Trigger:** an API token created by an administrator of the workspace, and an n8n that Deskwoot can reach from the internet over HTTPS.
 
 ## Installation
@@ -30,17 +30,17 @@ n8n's [installation guide](https://docs.n8n.io/integrations/community-nodes/inst
 
 ## Credentials
 
-1. In Deskwoot, go to **Settings > API Tokens** and create a token with the scopes **Read** and **Write**. Copy it: Deskwoot shows it only once. Create it as an administrator if you want to use the Deskwoot Trigger, because only an administrator's token can turn on Deskwoot triggers.
+1. In Deskwoot, go to **Settings > API Tokens** and create a token. Under **What may it do?**, leave **Read everything** and **Write everything** ticked. Copy it: Deskwoot shows it only once. Create it as an administrator if you want to use the Deskwoot Trigger, because only an administrator's token can turn on Deskwoot triggers.
 2. In n8n, create a **Deskwoot API** credential:
    * **API Token**: the token you just copied.
-   * **Account ID**: shown on the same Deskwoot page under **Your Account ID**.
+   * **Account ID**: shown on the same Deskwoot page under **Your account ID**.
    * **Base URL**: leave `https://deskwoot.com` as it is, unless Deskwoot gave you another address.
 3. Save. n8n tests the credential by listing the inboxes of your workspace.
 
 If the test fails:
 
 * **Deskwoot did not accept the token:** the token was revoked or has expired, the account ID belongs to another workspace, or it is an MCP token for AI agents, which does not work here. Create a REST API token under Settings > API Tokens.
-* **Deskwoot refused the token:** the workspace is not on the Enterprise plan, or the token lacks the scope Read.
+* **Deskwoot refused the token:** the workspace is not on the Enterprise plan, or the token may not **Read everything**.
 
 Replies and notes that n8n sends show the name of the person who created the API token.
 
@@ -97,15 +97,15 @@ A private note on every new customer message:
 
 ## Without the Enterprise plan: webhooks
 
-On the Startup, Business and Enterprise plans, and during the trial, Deskwoot can send events to n8n's own **Webhook** node. The free Hacker plan sends no webhooks. This way only sends events out of Deskwoot: to change something in Deskwoot from n8n, you need the Deskwoot node and the Enterprise plan.
+On the Startup, Business and Enterprise plans, and during the trial, Deskwoot can send events to n8n's own **Webhook** node. The free plan sends no webhooks. This way only sends events out of Deskwoot: to change something in Deskwoot from n8n, you need the Deskwoot node and the Enterprise plan.
 
 1. In n8n, add a **Webhook** node, set **HTTP Method** to **POST** and copy its **Production URL**.
 2. Publish the workflow. n8n only listens on the Production URL while the workflow is published.
-3. In Deskwoot, go to **Settings > Webhooks** (administrators only) and click **Add Webhook**. Paste the URL under **Endpoint URL**, tick the events you want under **Subscribe to Events** (with none ticked, the webhook gets every event except ticket events) and click **Create Webhook**.
+3. In Deskwoot, go to **Settings > Webhooks** (administrators only) and click **Create webhook**. Paste the URL under **Address** and tick the events you want under **Which events?**. With none ticked, the webhook gets every event except those for tickets and requests from Fynn workflows. Save with **Create webhook**.
 
 Each event arrives as JSON with the fields `event`, `data`, `timestamp` and `accountId`. Keep the Webhook node's **Respond** option on **Immediately**: Deskwoot waits 10 seconds at most for an answer.
 
-Deskwoot signs these requests too, but its dashboard never shows the secret of a webhook made there, so the Webhook node cannot check the signature. Treat the Production URL like a password instead: n8n makes its path random, and anyone who knows the URL can send requests to it.
+Deskwoot signs these requests too and shows the webhook's secret once, right after you create it. The Webhook node does not check the signature by itself, so treat the Production URL like a password: n8n makes its path random, and anyone who knows the URL can send requests to it.
 
 ## Compatibility
 
